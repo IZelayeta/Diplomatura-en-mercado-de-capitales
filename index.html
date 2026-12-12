@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#f6f7f9; --panel:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
-    --brand:#1e3a8a; --brand2:#0e7490; --accent:#b45309; --good:#047857;
+    --brand:#1e3a8a; --brand2:#0e7490; --up:#047857; --down:#be123c;
     --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
   }
   *{box-sizing:border-box}
@@ -21,7 +21,7 @@
   .grid{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;align-items:start}
   @media(max-width:920px){.grid{grid-template-columns:1fr}}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .panel .ph{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .panel .ph{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
   .panel .pb{padding:16px}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
   @media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
@@ -30,13 +30,18 @@
   .stat .v{font-size:19px;font-weight:700;margin-top:3px}
   .stat .d{font-size:11.5px;color:var(--muted);margin-top:2px}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr.sel{background:#eff6ff}
   td .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
   .m-ARS{background:#eff6ff;color:#1e3a8a;border-color:#dbeafe}
   .m-USD{background:#ecfdf5;color:#047857;border-color:#d1fae5}
   td.pct{font-weight:700;white-space:nowrap}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .tik{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .up{color:var(--up)} .down{color:var(--down)}
   .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px}
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
@@ -47,7 +52,13 @@
   .bar .fill{height:100%;border-radius:6px}
   .split{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
   .split div{height:100%}
-  .chat{display:flex;flex-direction:column;height:560px;max-height:72vh}
+  .simrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .simrow label{font-size:12px;color:var(--muted)}
+  .simrow input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;width:130px;font-family:inherit;outline:none}
+  .simrow input:focus{border-color:var(--brand)}
+  .simbig{font-size:22px;font-weight:700}
+  .muted{color:var(--muted);font-size:11.5px}
+  .chat{display:flex;flex-direction:column;height:520px;max-height:68vh}
   .chat .log{flex:1;overflow-y:auto;padding:14px 14px 4px;display:flex;flex-direction:column;gap:10px}
   .msg{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;white-space:pre-wrap;word-wrap:break-word}
   .msg.bot{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0;align-self:flex-start;border-bottom-left-radius:5px}
@@ -61,7 +72,6 @@
   .composer input:focus{border-color:var(--brand)}
   .composer button{border:none;background:var(--brand);color:#fff;border-radius:10px;padding:0 16px;font-size:13.5px;font-weight:600;cursor:pointer}
   .composer button:disabled{opacity:.5;cursor:default}
-  .note{font-size:11.5px;color:var(--muted);padding:0 14px 10px}
   .btn-ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink)}
   .btn-ghost:hover{background:#f8fafc}
   .ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
@@ -99,6 +109,29 @@
 
   <div class="grid">
     <div style="display:flex;flex-direction:column;gap:18px">
+
+      <!-- SIMULADOR EN VIVO -->
+      <div class="panel">
+        <div class="ph">💰 Simulador en vivo <span class="muted" id="liveState">cargando datos…</span></div>
+        <div class="pb">
+          <div class="simrow">
+            <div>
+              <label for="monto">Monto de referencia (USD)</label><br>
+              <input id="monto" type="number" value="10000" min="0" step="500">
+            </div>
+            <div>
+              <div class="muted">Variación del día de la cartera</div>
+              <div class="simbig" id="portPct">—</div>
+            </div>
+            <div>
+              <div class="muted">Resultado estimado de hoy</div>
+              <div class="simbig" id="portMoney">—</div>
+            </div>
+          </div>
+          <div class="muted" id="coverage" style="margin-top:10px"></div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="ph">📊 Distribución</div>
         <div class="pb" style="display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center">
@@ -107,28 +140,37 @@
             <div class="legend" id="fxLegend" style="justify-content:center"></div>
           </div>
           <div>
-            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Por clase de activo</div>
+            <div class="muted" style="text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Por clase de activo</div>
             <div class="bars" id="classBars"></div>
           </div>
         </div>
         <div class="pb" style="padding-top:0">
-          <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Renta fija · variable · otros</div>
+          <div class="muted" style="text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Renta fija · variable · otros</div>
           <div class="split" id="rfSplit"></div>
           <div class="legend" id="rfLegend"></div>
         </div>
       </div>
 
       <div class="panel">
-        <div class="ph">💼 Composición de la cartera</div>
+        <div class="ph">💼 Composición de la cartera <span class="muted">clic en una fila para ver su gráfico</span></div>
         <div class="pb" style="padding:0;overflow-x:auto">
           <table id="tbl">
-            <thead><tr><th>Clase</th><th>Instrumento</th><th>Ticker</th><th>Moneda</th><th>%</th><th>Rol</th></tr></thead>
+            <thead><tr><th>Clase</th><th>Instrumento</th><th>Ticker</th><th>Mon.</th><th>%</th><th class="num">Último</th><th class="num">Var. día</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
+
+      <!-- DETALLE + MINI GRÁFICO -->
+      <div class="panel">
+        <div class="ph">📈 Detalle del instrumento</div>
+        <div class="pb" id="detailBody">
+          <div class="muted">Hacé clic en una fila de la tabla para ver su precio y la evolución de los últimos meses.</div>
+        </div>
+      </div>
     </div>
 
+    <!-- CHATBOT -->
     <div class="panel" style="position:sticky;top:14px">
       <div class="ph">🤖 Asistente de la cartera</div>
       <div class="chat">
@@ -136,7 +178,6 @@
           <div class="msg bot">¡Hola! Soy el asistente de esta cartera. Preguntame por qué está cada instrumento, cuánto hay en dólares o qué significa cualquier término (TIR, duration, CER, ON...). Probá con los botones de abajo.</div>
         </div>
         <div class="chips" id="chips"></div>
-        <div class="note" id="status"></div>
         <div class="composer">
           <input id="q" type="text" placeholder="Escribí tu pregunta..." autocomplete="off">
           <button id="send">Enviar</button>
@@ -147,7 +188,7 @@
 
   <footer>
     Ejercicio con fines educativos basado en los contenidos de la Diplomatura. No constituye asesoramiento financiero personalizado.
-    Los instrumentos y porcentajes son un ejemplo; no incluye precios ni TIR vigentes (verificar en el bróker, bonistas.com o BYMA antes de usar).
+    Datos de mercado provistos por data912 (educativos y demorados, no en tiempo real); verificar en el bróker, bonistas.com o BYMA antes de usar.
   </footer>
 </div>
 
@@ -163,55 +204,57 @@
 </div>
 
 <script>
-/* ========================================================================
-   CONFIG — URL de tu Worker de Cloudflare (acá vive el chatbot con IA).
-   Si algún día cambiás el Worker, actualizá solo esta línea.
-   ======================================================================== */
+/* ====== CONFIG: URL de tu Worker de Cloudflare ====== */
 const WORKER_URL = "https://cartera-tp.zelayetai9.workers.dev/";
 
-/* ---------- DATOS DE LA CARTERA ---------- */
+/* ---------- CARTERA ----------
+   sym = ticker a consultar en data912 ; src = stocks | cedears | bonds (null = sin dato de mercado) */
 const CARTERA = [
- {clase:"Liquidez",instrumento:"FCI Money Market (pesos)",ticker:"—",moneda:"ARS",pct:10,grupo:"Liquidez",rol:"Liquidez y fondo de emergencia"},
- {clase:"Soberano refugio",instrumento:"ETF bonos Tesoro EE.UU. (vía CEDEAR)",ticker:"AGG",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Refugio / ancla de baja correlación"},
- {clase:"Soberano argentino",instrumento:"Global 2030 (ley NY)",ticker:"GD30",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Renta soberana en dólares"},
- {clase:"Corporativo (ON)",instrumento:"ON en dólares, empresa grande (ley NY)",ticker:"a definir",moneda:"USD",pct:15,grupo:"Renta fija",rol:"Renta corporativa en dólares"},
- {clase:"Bono CER (pesos)",instrumento:"Bono ajustado por inflación (CER)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Cobertura de inflación"},
- {clase:"Tasa fija (pesos)",instrumento:"Lecap / Boncap",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Tasa en pesos de corto plazo"},
- {clase:"Oro",instrumento:"ETF de oro (vía CEDEAR)",ticker:"GLD",moneda:"USD",pct:5,grupo:"Otros",rol:"Cobertura / diversificación"},
- {clase:"Acciones desarrollados",instrumento:"ETF S&P 500 (vía CEDEAR)",ticker:"SPY",moneda:"USD",pct:10,grupo:"Renta variable",rol:"Crecimiento (EE.UU.)"},
- {clase:"Value / dividendos",instrumento:"ETF dividendos EE.UU. (vía CEDEAR)",ticker:"SCHD",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Crecimiento defensivo + dividendos"},
- {clase:"Acciones argentinas",instrumento:"Panel líder (acción local)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta variable",rol:"Renta variable emergente local"},
- {clase:"Inmobiliario",instrumento:"ETF REITs (vía CEDEAR)",ticker:"VNQ",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Inmobiliario / renta"},
+ {clase:"Liquidez",instrumento:"FCI Money Market (pesos)",ticker:"—",moneda:"ARS",pct:10,grupo:"Liquidez",rol:"Liquidez y fondo de emergencia",sym:null,src:null},
+ {clase:"Soberano refugio",instrumento:"ETF Tesoro EE.UU. (CEDEAR)",ticker:"AGG",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Refugio / ancla de baja correlación",sym:"AGG",src:"cedears"},
+ {clase:"Soberano argentino",instrumento:"Global 2030 (ley NY)",ticker:"GD30",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Renta soberana en dólares",sym:"GD30",src:"bonds"},
+ {clase:"Corporativo (ON)",instrumento:"ON en dólares (a definir)",ticker:"a definir",moneda:"USD",pct:15,grupo:"Renta fija",rol:"Renta corporativa en dólares",sym:null,src:null},
+ {clase:"Bono CER (pesos)",instrumento:"Bono CER (a definir)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Cobertura de inflación",sym:null,src:null},
+ {clase:"Tasa fija (pesos)",instrumento:"Lecap / Boncap (a definir)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Tasa en pesos de corto plazo",sym:null,src:null},
+ {clase:"Oro",instrumento:"ETF de oro (CEDEAR)",ticker:"GLD",moneda:"USD",pct:5,grupo:"Otros",rol:"Cobertura / diversificación",sym:"GLD",src:"cedears"},
+ {clase:"Acciones desarrollados",instrumento:"ETF S&P 500 (CEDEAR)",ticker:"SPY",moneda:"USD",pct:10,grupo:"Renta variable",rol:"Crecimiento (EE.UU.)",sym:"SPY",src:"cedears"},
+ {clase:"Value / dividendos",instrumento:"ETF dividendos EE.UU. (CEDEAR)",ticker:"SCHD",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Crecimiento defensivo + dividendos",sym:"SCHD",src:"cedears"},
+ {clase:"Acciones argentinas",instrumento:"Acción líder local (ej. GGAL)",ticker:"GGAL",moneda:"ARS",pct:10,grupo:"Renta variable",rol:"Renta variable emergente local",sym:"GGAL",src:"stocks"},
+ {clase:"Inmobiliario",instrumento:"ETF REITs (CEDEAR)",ticker:"VNQ",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Inmobiliario / renta",sym:"VNQ",src:"cedears"},
 ];
 
 /* ---------- GLOSARIO ---------- */
 const GLOSARIO = [
- ["TIR (Tasa Interna de Retorno)","Cuánto rinde por año un bono si lo mantenés hasta el vencimiento y cobrás todo lo prometido. Ej.: como la tasa anual que te queda si dejás el plazo fijo hasta el final."],
- ["Duration","Mide cuánto se mueve el precio de un bono cuando cambian las tasas. Más duration = más sube o baja el precio ante un cambio de tasa."],
- ["CER","Coeficiente que ajusta por inflación. Un bono CER le suma la inflación al capital, así que protege el poder de compra de los pesos."],
- ["UVA","Unidad de Valor Adquisitivo: una 'moneda' que se ajusta por inflación (parecida al CER). Se usa en plazos fijos UVA y créditos."],
- ["TAMAR","Tasa de referencia en pesos de bancos (depósitos grandes). Sirve para comparar cuánto rinde hoy la tasa en pesos."],
- ["Lecap / Boncap","Letras y bonos del Tesoro en pesos a tasa fija: sabés desde el principio la tasa que vas a cobrar."],
- ["Dollar linked","Instrumento en pesos que sigue al dólar oficial: si el oficial sube, acompaña. Cubre contra una devaluación."],
- ["Bono dual","Paga lo que resulte mejor entre tasa fija y ajuste (por inflación o por dólar). Dos coberturas en un solo bono."],
- ["Break-even de inflación","La inflación de 'empate' entre un bono a tasa fija y uno CER de plazo parecido. Si esperás más inflación conviene el CER; si menos, la tasa fija."],
- ["Tasa real (Fisher)","La tasa que te queda descontando la inflación. Ej.: si un plazo fijo rinde 40% y la inflación es 30%, tu ganancia real es chica, no 40%."],
- ["ON (Obligación Negociable)","Un bono emitido por una empresa. Le prestás plata a la empresa y te paga interés. Riesgo: que la empresa no pague."],
- ["Deuda neta / EBITDA","Cuántos años de ganancia operativa necesita una empresa para pagar su deuda. 0–4 sano, 4–7 regular, >7 sobreendeudada."],
- ["CEDEAR","Certificado que cotiza en Argentina y representa una acción o ETF del exterior. Permite invertir afuera comprando en pesos en el país."],
- ["ETF","Fondo que cotiza como una acción y replica un índice o canasta (ej.: SPY sigue al S&P 500). Diversificás en una sola compra."],
- ["FCI","Fondo Común de Inversión. El 'money market' es el más conservador, casi sin riesgo, con liquidez diaria."],
- ["Riesgo país","Sobretasa que paga Argentina por encima de EE.UU. por su deuda. Más alto = el mercado la ve más riesgosa; pega en los bonos soberanos."],
- ["MEP / CCL","Dólares que se compran legalmente comprando y vendiendo un bono o acción. MEP (dólar bolsa) queda en el país; CCL queda afuera."],
- ["Bonares / Globales","Bonos soberanos argentinos en dólares. Globales son ley extranjera (NY) y Bonares ley local; la ley cambia qué pasa en una reestructuración."],
- ["Beta","Cuánto se mueve un activo respecto del mercado. Beta 1 = igual; mayor a 1 = más volátil que el mercado."],
- ["REIT","Empresa/fondo de real estate que cotiza en bolsa y reparte renta de alquileres. Ladrillos con la liquidez de una acción."],
+ ["TIR (Tasa Interna de Retorno)","Cuánto rinde por año un bono si lo mantenés hasta el vencimiento y cobrás todo lo prometido."],
+ ["Duration","Cuánto se mueve el precio de un bono cuando cambian las tasas. Más duration = más oscila el precio."],
+ ["CER","Coeficiente que ajusta por inflación. Un bono CER protege el poder de compra de los pesos."],
+ ["UVA","Unidad de Valor Adquisitivo: se ajusta por inflación (parecida al CER)."],
+ ["TAMAR","Tasa de referencia en pesos de bancos. Sirve para comparar cuánto rinde hoy la tasa en pesos."],
+ ["Lecap / Boncap","Letras y bonos del Tesoro en pesos a tasa fija: sabés desde el principio la tasa."],
+ ["Dollar linked","Instrumento en pesos que sigue al dólar oficial. Cubre contra una devaluación."],
+ ["Bono dual","Paga lo mejor entre tasa fija y ajuste (inflación o dólar). Dos coberturas en uno."],
+ ["Break-even de inflación","La inflación de 'empate' entre un bono a tasa fija y uno CER de plazo parecido."],
+ ["Tasa real (Fisher)","La tasa que queda descontando la inflación."],
+ ["ON (Obligación Negociable)","Un bono emitido por una empresa. Le prestás plata y te paga interés."],
+ ["Deuda neta / EBITDA","Años de ganancia operativa para pagar la deuda. 0–4 sano, >7 sobreendeudada."],
+ ["CEDEAR","Certificado que cotiza en Argentina y representa una acción o ETF del exterior."],
+ ["ETF","Fondo que cotiza como una acción y replica un índice (ej.: SPY sigue al S&P 500)."],
+ ["FCI","Fondo Común de Inversión. El 'money market' es el más conservador, con liquidez diaria."],
+ ["Riesgo país","Sobretasa que paga Argentina sobre EE.UU. por su deuda. Pega en los bonos soberanos."],
+ ["MEP / CCL","Dólares que se compran vía bonos/acciones. MEP queda en el país; CCL queda afuera."],
+ ["Bonares / Globales","Bonos soberanos argentinos en dólares. Globales ley NY, Bonares ley local."],
+ ["Beta","Cuánto se mueve un activo respecto del mercado. Mayor a 1 = más volátil."],
+ ["REIT","Empresa de real estate que cotiza en bolsa y reparte renta de alquileres."],
 ];
 
-/* ---------- RENDER CARTERA ---------- */
+/* ---------- utils ---------- */
 const COLORS=["#1e3a8a","#0e7490","#b45309","#047857","#7c3aed","#be123c","#0891b2","#ca8a04","#4f46e5","#15803d","#9333ea"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function sum(arr){return arr.reduce((a,b)=>a+b,0)}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=n=>n.toLocaleString("es-AR",{maximumFractionDigits:2});
+const fmtMoney=n=>(n>=0?"+":"−")+"$"+Math.abs(n).toLocaleString("es-AR",{maximumFractionDigits:0});
+async function wget(params){const r=await fetch(WORKER_URL+"?"+params);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+
 const total=sum(CARTERA.map(x=>x.pct));
 const byFx={ARS:sum(CARTERA.filter(x=>x.moneda==="ARS").map(x=>x.pct)),USD:sum(CARTERA.filter(x=>x.moneda==="USD").map(x=>x.pct))};
 const byGrupo={};CARTERA.forEach(x=>byGrupo[x.grupo]=(byGrupo[x.grupo]||0)+x.pct);
@@ -220,101 +263,153 @@ document.getElementById("s-fx").textContent=byFx.USD+"% / "+byFx.ARS+"%";
 document.getElementById("s-rf").textContent=(byGrupo["Renta fija"]||0)+"%";
 document.getElementById("s-n").textContent=CARTERA.length;
 
+/* ---------- tabla ---------- */
 const tb=document.querySelector("#tbl tbody");
-CARTERA.forEach(r=>{
+const priceCell=[],varCell=[],rowEl=[];
+CARTERA.forEach((r,i)=>{
   const tr=document.createElement("tr");
   tr.innerHTML='<td>'+esc(r.clase)+'</td><td>'+esc(r.instrumento)+'</td>'
     +'<td class="tik">'+esc(r.ticker)+'</td>'
     +'<td><span class="pill m-'+r.moneda+'">'+r.moneda+'</span></td>'
-    +'<td class="pct">'+r.pct+'%</td><td style="color:#374151">'+esc(r.rol)+'</td>';
+    +'<td class="pct">'+r.pct+'%</td>'
+    +'<td class="num" data-p>—</td><td class="num" data-v>—</td>';
+  tr.onclick=()=>selectRow(i);
   tb.appendChild(tr);
+  rowEl[i]=tr;priceCell[i]=tr.querySelector("[data-p]");varCell[i]=tr.querySelector("[data-v]");
 });
 
+/* ---------- donut moneda ---------- */
 (function(){
   const data=[["USD",byFx.USD,"#047857"],["ARS",byFx.ARS,"#1e3a8a"]];
-  const r=42,cx=60,cy=60,C=2*Math.PI*r;let off=0;
-  const svg=document.getElementById("donut");
-  let html='<circle cx="60" cy="60" r="42" fill="none" stroke="#eef1f4" stroke-width="16"/>';
-  data.forEach(([,v,c])=>{
-    const len=C*v/total;
-    html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="16" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 60 60)"/>';
-    off+=len;
-  });
-  html+='<text x="60" y="56" text-anchor="middle" font-size="9" fill="#6b7280">USD</text>';
-  html+='<text x="60" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">'+byFx.USD+'%</text>';
-  svg.innerHTML=html;
+  const r=42,C=2*Math.PI*r;let off=0;let html='<circle cx="60" cy="60" r="42" fill="none" stroke="#eef1f4" stroke-width="16"/>';
+  data.forEach(([,v,c])=>{const len=C*v/total;html+='<circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="16" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 60 60)"/>';off+=len;});
+  html+='<text x="60" y="56" text-anchor="middle" font-size="9" fill="#6b7280">USD</text><text x="60" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">'+byFx.USD+'%</text>';
+  document.getElementById("donut").innerHTML=html;
   document.getElementById("fxLegend").innerHTML=data.map(([n,v,c])=>'<span><i class="sw" style="background:'+c+'"></i>'+n+' '+v+'%</span>').join("");
 })();
-
 (function(){
   const maxp=Math.max(...CARTERA.map(x=>x.pct));
-  document.getElementById("classBars").innerHTML=CARTERA.map((r,i)=>
-    '<div class="bar"><div class="bl"><span>'+esc(r.clase)+'</span><b>'+r.pct+'%</b></div>'
-    +'<div class="track"><div class="fill" style="width:'+(r.pct/maxp*100)+'%;background:'+COLORS[i%COLORS.length]+'"></div></div></div>'
-  ).join("");
+  document.getElementById("classBars").innerHTML=CARTERA.map((r,i)=>'<div class="bar"><div class="bl"><span>'+esc(r.clase)+'</span><b>'+r.pct+'%</b></div><div class="track"><div class="fill" style="width:'+(r.pct/maxp*100)+'%;background:'+COLORS[i%COLORS.length]+'"></div></div></div>').join("");
 })();
-
 (function(){
   const order=[["Renta fija","#1e3a8a"],["Renta variable","#be123c"],["Otros","#ca8a04"],["Liquidez","#64748b"]];
-  document.getElementById("rfSplit").innerHTML=order.map(([g,c])=>{
-    const v=byGrupo[g]||0;return v?'<div style="width:'+v+'%;background:'+c+'" title="'+g+' '+v+'%"></div>':'';
-  }).join("");
-  document.getElementById("rfLegend").innerHTML=order.map(([g,c])=>{
-    const v=byGrupo[g]||0;return v?'<span><i class="sw" style="background:'+c+'"></i>'+g+' '+v+'%</span>':'';
-  }).join("");
+  document.getElementById("rfSplit").innerHTML=order.map(([g,c])=>{const v=byGrupo[g]||0;return v?'<div style="width:'+v+'%;background:'+c+'" title="'+g+' '+v+'%"></div>':'';}).join("");
+  document.getElementById("rfLegend").innerHTML=order.map(([g,c])=>{const v=byGrupo[g]||0;return v?'<span><i class="sw" style="background:'+c+'"></i>'+g+' '+v+'%</span>':'';}).join("");
 })();
 
-/* ---------- GLOSARIO UI ---------- */
-function renderGloss(filter){
-  const f=(filter||"").toLowerCase();
-  document.getElementById("glossBody").innerHTML=GLOSARIO
-    .filter(([t,d])=>!f||t.toLowerCase().includes(f)||d.toLowerCase().includes(f))
-    .map(([t,d])=>'<div class="gterm"><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p></div>').join("")
-    ||'<p style="color:#6b7280;padding:12px 0">Sin resultados.</p>';
-}
+/* ---------- glosario ---------- */
+function renderGloss(f){f=(f||"").toLowerCase();document.getElementById("glossBody").innerHTML=GLOSARIO.filter(([t,d])=>!f||t.toLowerCase().includes(f)||d.toLowerCase().includes(f)).map(([t,d])=>'<div class="gterm"><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p></div>').join("")||'<p class="muted" style="padding:12px 0">Sin resultados.</p>';}
 renderGloss("");
 document.getElementById("openGloss").onclick=()=>document.getElementById("glossOv").classList.add("open");
 document.getElementById("closeGloss").onclick=()=>document.getElementById("glossOv").classList.remove("open");
 document.getElementById("glossOv").onclick=e=>{if(e.target.id==="glossOv")e.target.classList.remove("open")};
 document.getElementById("gsearch").oninput=e=>renderGloss(e.target.value);
 
-/* ---------- CHATBOT (habla con el Worker de Cloudflare) ---------- */
+/* ================= DATOS DE MERCADO (data912 vía Worker) ================= */
+const live={}; // i -> {c, pct}
+async function loadLive(){
+  const groups={};
+  CARTERA.forEach((r,i)=>{if(r.sym&&r.src){const p="arg_"+r.src;(groups[p]=groups[p]||[]).push({i,sym:r.sym.toUpperCase()});}});
+  let ok=true;
+  await Promise.all(Object.entries(groups).map(async([panel,items])=>{
+    try{
+      const arr=await wget("live="+panel+"&syms="+encodeURIComponent(items.map(x=>x.sym).join(",")));
+      const bySym={};if(Array.isArray(arr))arr.forEach(o=>bySym[String(o.symbol).toUpperCase()]=o);
+      items.forEach(({i,sym})=>{const o=bySym[sym];if(o&&typeof o.pct_change==="number")live[i]={c:o.c,pct:o.pct_change};});
+    }catch(e){ok=false;}
+  }));
+  paintPrices();computePortfolio();
+  const n=Object.keys(live).length;
+  document.getElementById("liveState").textContent = ok?("· "+n+"/"+CARTERA.length+" con precio en vivo"):"· error al traer datos";
+}
+function paintPrices(){
+  CARTERA.forEach((r,i)=>{
+    const d=live[i];
+    if(d){
+      priceCell[i].textContent=fmt(d.c);
+      const v=d.pct;varCell[i].textContent=(v>=0?"+":"")+fmt(v)+"%";
+      varCell[i].className="num "+(v>=0?"up":"down");
+    }else if(r.sym){priceCell[i].textContent="s/d";varCell[i].textContent="s/d";}
+  });
+}
+function computePortfolio(){
+  const monto=parseFloat(document.getElementById("monto").value)||0;
+  let w=0,contrib=0,cov=0;
+  CARTERA.forEach((r,i)=>{const d=live[i];if(d&&typeof d.pct==="number"){w+=r.pct;contrib+=r.pct*d.pct;cov++;}});
+  const el=document.getElementById("portPct"),em=document.getElementById("portMoney");
+  if(!w){el.textContent="—";em.textContent="—";document.getElementById("coverage").textContent="Sin datos de mercado disponibles por ahora.";return;}
+  const pct=contrib/w; // variación ponderada del día (sobre lo que tiene dato)
+  el.textContent=(pct>=0?"+":"")+pct.toFixed(2)+"%";el.className="simbig "+(pct>=0?"up":"down");
+  const money=monto*pct/100;em.textContent=fmtMoney(money);em.className="simbig "+(pct>=0?"up":"down");
+  document.getElementById("coverage").textContent="Estimación sobre "+cov+" de "+CARTERA.length+" instrumentos con precio en vivo ("+w+"% de la cartera). Es la variación de HOY, ponderada por peso; no incluye liquidez ni los que están 'a definir'.";
+}
+document.getElementById("monto").addEventListener("input",computePortfolio);
+
+/* ---------- detalle + mini gráfico ---------- */
+let selected=-1;
+async function selectRow(i){
+  const r=CARTERA[i];
+  rowEl.forEach((tr,j)=>tr.classList.toggle("sel",j===i));
+  selected=i;
+  const body=document.getElementById("detailBody");
+  const d=live[i];
+  const head='<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">'
+    +'<div><b style="font-size:15px">'+esc(r.instrumento)+'</b> <span class="tik">'+esc(r.ticker)+'</span></div>'
+    +'<div>'+(d?('Último: <b>'+fmt(d.c)+'</b> · <span class="'+(d.pct>=0?"up":"down")+'"><b>'+(d.pct>=0?"+":"")+fmt(d.pct)+'%</b></span>'):'<span class="muted">sin precio en vivo</span>')+'</div></div>'
+    +'<div class="muted" style="margin:4px 0 10px">'+esc(r.rol)+'</div>';
+  if(!r.sym||!r.src){body.innerHTML=head+'<div class="muted">Este ítem no tiene ticker de mercado cargado (money market o "a definir"), así que no hay gráfico. Cuando definas el ticker, aparece acá.</div>';return;}
+  body.innerHTML=head+'<div class="muted">Cargando evolución…</div>';
+  try{
+    const arr=await wget("hist="+r.src+"/"+encodeURIComponent(r.sym)+"&n=120");
+    if(!Array.isArray(arr)||!arr.length){body.innerHTML=head+'<div class="muted">No encontré histórico para '+esc(r.sym)+'.</div>';return;}
+    body.innerHTML=head+drawSpark(arr);
+  }catch(e){body.innerHTML=head+'<div class="muted">No pude traer el histórico ahora.</div>';}
+}
+function drawSpark(arr){
+  const closes=arr.map(x=>x.c).filter(x=>typeof x==="number");
+  const dates=arr.map(x=>x.date);
+  if(closes.length<2)return '<div class="muted">Pocos datos para graficar.</div>';
+  const W=560,H=150,pad=6;
+  const min=Math.min(...closes),max=Math.max(...closes),rng=(max-min)||1;
+  const pts=closes.map((c,i)=>{const x=pad+i*(W-2*pad)/(closes.length-1);const y=pad+(H-2*pad)*(1-(c-min)/rng);return x.toFixed(1)+","+y.toFixed(1);});
+  const first=closes[0],last=closes[closes.length-1],up=last>=first;
+  const col=up?"#047857":"#be123c";
+  const area="M"+pts[0]+" L"+pts.join(" L")+" L"+(W-pad)+","+(H-pad)+" L"+pad+","+(H-pad)+" Z";
+  const perf=((last/first-1)*100);
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="150" preserveAspectRatio="none" style="display:block">'
+    +'<path d="'+area+'" fill="'+col+'" opacity="0.08"/>'
+    +'<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+col+'" stroke-width="2"/>'
+    +'</svg>'
+    +'<div class="muted" style="display:flex;justify-content:space-between;margin-top:6px">'
+    +'<span>'+esc(dates[0])+'</span>'
+    +'<span>Período: <b class="'+(up?"up":"down")+'">'+(perf>=0?"+":"")+perf.toFixed(1)+'%</b></span>'
+    +'<span>'+esc(dates[dates.length-1])+'</span></div>'
+    +'<div class="muted" style="margin-top:2px">Últimos '+closes.length+' cierres (precio de cierre). Fuente: data912.</div>';
+}
+
+/* ================= CHATBOT ================= */
 const CHIPS=["¿Cuánto tengo en dólares?","¿Por qué hay una ON en la cartera?","¿Qué es la duration?","¿Qué pasa si sube la inflación?","¿Es una cartera arriesgada?"];
 const chipsEl=document.getElementById("chips");
-CHIPS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>{if(!busy){document.getElementById("q").value=c;doSend();}};chipsEl.appendChild(b);});
-
+CHIPS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>{if(!busy){qEl.value=c;doSend();}};chipsEl.appendChild(b);});
 const logEl=document.getElementById("log"),qEl=document.getElementById("q"),sendEl=document.getElementById("send");
 const history=[];let busy=false;
-
 function addMsg(role,text){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;return d;}
-
 async function doSend(){
   const q=qEl.value.trim();if(!q||busy)return;
   busy=true;sendEl.disabled=true;qEl.value="";
-  addMsg("user",q);
-  const bubble=addMsg("bot","Pensando...");
+  addMsg("user",q);const bubble=addMsg("bot","Pensando...");
   try{
-    const resp=await fetch(WORKER_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({question:q,history})
-    });
+    const resp=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,history})});
     const data=await resp.json();
-    if(!resp.ok||data.error) throw new Error(data.error||("HTTP "+resp.status));
-    const text=data.text||"(sin respuesta)";
-    bubble.textContent=text;
-    history.push({role:"user",content:q});
-    history.push({role:"assistant",content:text});
-    if(history.length>16) history.splice(0,history.length-16);
-  }catch(e){
-    bubble.className="msg bot err";
-    bubble.textContent="No pude conectar con el asistente. Revisá tu conexión a internet, o usá el 📖 Glosario (arriba a la derecha) para las definiciones.";
-  }finally{
-    busy=false;sendEl.disabled=false;logEl.scrollTop=logEl.scrollHeight;qEl.focus();
-  }
+    if(!resp.ok||data.error)throw new Error(data.error||("HTTP "+resp.status));
+    const text=data.text||"(sin respuesta)";bubble.textContent=text;
+    history.push({role:"user",content:q});history.push({role:"assistant",content:text});
+    if(history.length>16)history.splice(0,history.length-16);
+  }catch(e){bubble.className="msg bot err";bubble.textContent="No pude conectar con el asistente. Revisá tu conexión, o usá el 📖 Glosario para las definiciones.";}
+  finally{busy=false;sendEl.disabled=false;logEl.scrollTop=logEl.scrollHeight;qEl.focus();}
 }
 sendEl.onclick=doSend;
 qEl.addEventListener("keydown",e=>{if(e.key==="Enter")doSend();});
-</script>
-</body>
-</html>
+
+/* ---------- arranque ---------- */
+loadLive();
