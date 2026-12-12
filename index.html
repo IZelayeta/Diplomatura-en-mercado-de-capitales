@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartera de Inversión — TP Renta Fija</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#1e3a8a; --brand2:#0e7490; --accent:#b45309; --good:#047857;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+  header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:22px;margin:0;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .badge{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:999px;font-size:11.5px;font-weight:600;padding:3px 10px}
+  .grid{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel .ph{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .panel .pb{padding:16px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  @media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  .stat .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stat .v{font-size:19px;font-weight:700;margin-top:3px}
+  .stat .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  td .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+  .m-ARS{background:#eff6ff;color:#1e3a8a;border-color:#dbeafe}
+  .m-USD{background:#ecfdf5;color:#047857;border-color:#d1fae5}
+  td.pct{font-weight:700;white-space:nowrap}
+  .tik{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .bars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+  .bar{font-size:12.5px}
+  .bar .bl{display:flex;justify-content:space-between;margin-bottom:3px}
+  .bar .track{height:9px;background:#eef1f4;border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:6px}
+  .split{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+  .split div{height:100%}
+  .chat{display:flex;flex-direction:column;height:560px;max-height:72vh}
+  .chat .log{flex:1;overflow-y:auto;padding:14px 14px 4px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.bot{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0;align-self:flex-start;border-bottom-left-radius:5px}
+  .msg.user{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+  .msg.bot.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;padding:8px 14px 2px}
+  .chip{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .chip:hover{background:#eff6ff}
+  .composer{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;font-family:inherit;outline:none}
+  .composer input:focus{border-color:var(--brand)}
+  .composer button{border:none;background:var(--brand);color:#fff;border-radius:10px;padding:0 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .composer button:disabled{opacity:.5;cursor:default}
+  .note{font-size:11.5px;color:var(--muted);padding:0 14px 10px}
+  .btn-ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .btn-ghost:hover{background:#f8fafc}
+  .ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
+  .ov.open{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(2,6,23,.35)}
+  .modal .mh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .modal .mh input{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;width:60%;outline:none}
+  .modal .mb{overflow-y:auto;padding:6px 16px 16px}
+  .gterm{padding:11px 0;border-bottom:1px solid var(--line)}
+  .gterm h4{margin:0 0 3px;font-size:14px;color:var(--brand)}
+  .gterm p{margin:0;font-size:13px;color:#374151}
+  .x{border:none;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px}
+  footer{margin-top:22px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Cartera de Inversión — TP Renta Fija</h1>
+      <div class="sub">Diplomatura en Mercado de Capitales · UCALP 2026 · Grupo 2 — perfil <b>Medio</b></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn-ghost" id="openGloss">📖 Glosario</button>
+      <span class="badge">Ejemplo · editable</span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="stat"><div class="k">Horizonte</div><div class="v">3–5 años</div><div class="d">Cliente tipo, ingresos estables</div></div>
+    <div class="stat"><div class="k">Dólares / Pesos</div><div class="v" id="s-fx">—</div><div class="d">Distribución por moneda</div></div>
+    <div class="stat"><div class="k">Renta fija</div><div class="v" id="s-rf">—</div><div class="d">Resto: variable, oro y liquidez</div></div>
+    <div class="stat"><div class="k">Instrumentos</div><div class="v" id="s-n">—</div><div class="d">Ningún emisor > 15%</div></div>
+  </div>
+
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="panel">
+        <div class="ph">📊 Distribución</div>
+        <div class="pb" style="display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center">
+          <div style="text-align:center">
+            <svg id="donut" viewBox="0 0 120 120" width="150" height="150" aria-label="Distribución por moneda"></svg>
+            <div class="legend" id="fxLegend" style="justify-content:center"></div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Por clase de activo</div>
+            <div class="bars" id="classBars"></div>
+          </div>
+        </div>
+        <div class="pb" style="padding-top:0">
+          <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Renta fija · variable · otros</div>
+          <div class="split" id="rfSplit"></div>
+          <div class="legend" id="rfLegend"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">💼 Composición de la cartera</div>
+        <div class="pb" style="padding:0;overflow-x:auto">
+          <table id="tbl">
+            <thead><tr><th>Clase</th><th>Instrumento</th><th>Ticker</th><th>Moneda</th><th>%</th><th>Rol</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="position:sticky;top:14px">
+      <div class="ph">🤖 Asistente de la cartera</div>
+      <div class="chat">
+        <div class="log" id="log">
+          <div class="msg bot">¡Hola! Soy el asistente de esta cartera. Preguntame por qué está cada instrumento, cuánto hay en dólares o qué significa cualquier término (TIR, duration, CER, ON...). Probá con los botones de abajo.</div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="note" id="status"></div>
+        <div class="composer">
+          <input id="q" type="text" placeholder="Escribí tu pregunta..." autocomplete="off">
+          <button id="send">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Ejercicio con fines educativos basado en los contenidos de la Diplomatura. No constituye asesoramiento financiero personalizado.
+    Los instrumentos y porcentajes son un ejemplo; no incluye precios ni TIR vigentes (verificar en el bróker, bonistas.com o BYMA antes de usar).
+  </footer>
+</div>
+
+<div class="ov" id="glossOv">
+  <div class="modal">
+    <div class="mh">
+      <strong>Glosario</strong>
+      <input id="gsearch" type="text" placeholder="Buscar término...">
+      <button class="x" id="closeGloss">✕</button>
+    </div>
+    <div class="mb" id="glossBody"></div>
+  </div>
+</div>
+
+<script>
+/* ========================================================================
+   CONFIG — URL de tu Worker de Cloudflare (acá vive el chatbot con IA).
+   Si algún día cambiás el Worker, actualizá solo esta línea.
+   ======================================================================== */
+const WORKER_URL = "https://cartera-tp.zelayetai9.workers.dev/";
+
+/* ---------- DATOS DE LA CARTERA ---------- */
+const CARTERA = [
+ {clase:"Liquidez",instrumento:"FCI Money Market (pesos)",ticker:"—",moneda:"ARS",pct:10,grupo:"Liquidez",rol:"Liquidez y fondo de emergencia"},
+ {clase:"Soberano refugio",instrumento:"ETF bonos Tesoro EE.UU. (vía CEDEAR)",ticker:"AGG",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Refugio / ancla de baja correlación"},
+ {clase:"Soberano argentino",instrumento:"Global 2030 (ley NY)",ticker:"GD30",moneda:"USD",pct:10,grupo:"Renta fija",rol:"Renta soberana en dólares"},
+ {clase:"Corporativo (ON)",instrumento:"ON en dólares, empresa grande (ley NY)",ticker:"a definir",moneda:"USD",pct:15,grupo:"Renta fija",rol:"Renta corporativa en dólares"},
+ {clase:"Bono CER (pesos)",instrumento:"Bono ajustado por inflación (CER)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Cobertura de inflación"},
+ {clase:"Tasa fija (pesos)",instrumento:"Lecap / Boncap",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta fija",rol:"Tasa en pesos de corto plazo"},
+ {clase:"Oro",instrumento:"ETF de oro (vía CEDEAR)",ticker:"GLD",moneda:"USD",pct:5,grupo:"Otros",rol:"Cobertura / diversificación"},
+ {clase:"Acciones desarrollados",instrumento:"ETF S&P 500 (vía CEDEAR)",ticker:"SPY",moneda:"USD",pct:10,grupo:"Renta variable",rol:"Crecimiento (EE.UU.)"},
+ {clase:"Value / dividendos",instrumento:"ETF dividendos EE.UU. (vía CEDEAR)",ticker:"SCHD",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Crecimiento defensivo + dividendos"},
+ {clase:"Acciones argentinas",instrumento:"Panel líder (acción local)",ticker:"a definir",moneda:"ARS",pct:10,grupo:"Renta variable",rol:"Renta variable emergente local"},
+ {clase:"Inmobiliario",instrumento:"ETF REITs (vía CEDEAR)",ticker:"VNQ",moneda:"USD",pct:5,grupo:"Renta variable",rol:"Inmobiliario / renta"},
+];
+
+/* ---------- GLOSARIO ---------- */
+const GLOSARIO = [
+ ["TIR (Tasa Interna de Retorno)","Cuánto rinde por año un bono si lo mantenés hasta el vencimiento y cobrás todo lo prometido. Ej.: como la tasa anual que te queda si dejás el plazo fijo hasta el final."],
+ ["Duration","Mide cuánto se mueve el precio de un bono cuando cambian las tasas. Más duration = más sube o baja el precio ante un cambio de tasa."],
+ ["CER","Coeficiente que ajusta por inflación. Un bono CER le suma la inflación al capital, así que protege el poder de compra de los pesos."],
+ ["UVA","Unidad de Valor Adquisitivo: una 'moneda' que se ajusta por inflación (parecida al CER). Se usa en plazos fijos UVA y créditos."],
+ ["TAMAR","Tasa de referencia en pesos de bancos (depósitos grandes). Sirve para comparar cuánto rinde hoy la tasa en pesos."],
+ ["Lecap / Boncap","Letras y bonos del Tesoro en pesos a tasa fija: sabés desde el principio la tasa que vas a cobrar."],
+ ["Dollar linked","Instrumento en pesos que sigue al dólar oficial: si el oficial sube, acompaña. Cubre contra una devaluación."],
+ ["Bono dual","Paga lo que resulte mejor entre tasa fija y ajuste (por inflación o por dólar). Dos coberturas en un solo bono."],
+ ["Break-even de inflación","La inflación de 'empate' entre un bono a tasa fija y uno CER de plazo parecido. Si esperás más inflación conviene el CER; si menos, la tasa fija."],
+ ["Tasa real (Fisher)","La tasa que te queda descontando la inflación. Ej.: si un plazo fijo rinde 40% y la inflación es 30%, tu ganancia real es chica, no 40%."],
+ ["ON (Obligación Negociable)","Un bono emitido por una empresa. Le prestás plata a la empresa y te paga interés. Riesgo: que la empresa no pague."],
+ ["Deuda neta / EBITDA","Cuántos años de ganancia operativa necesita una empresa para pagar su deuda. 0–4 sano, 4–7 regular, >7 sobreendeudada."],
+ ["CEDEAR","Certificado que cotiza en Argentina y representa una acción o ETF del exterior. Permite invertir afuera comprando en pesos en el país."],
+ ["ETF","Fondo que cotiza como una acción y replica un índice o canasta (ej.: SPY sigue al S&P 500). Diversificás en una sola compra."],
+ ["FCI","Fondo Común de Inversión. El 'money market' es el más conservador, casi sin riesgo, con liquidez diaria."],
+ ["Riesgo país","Sobretasa que paga Argentina por encima de EE.UU. por su deuda. Más alto = el mercado la ve más riesgosa; pega en los bonos soberanos."],
+ ["MEP / CCL","Dólares que se compran legalmente comprando y vendiendo un bono o acción. MEP (dólar bolsa) queda en el país; CCL queda afuera."],
+ ["Bonares / Globales","Bonos soberanos argentinos en dólares. Globales son ley extranjera (NY) y Bonares ley local; la ley cambia qué pasa en una reestructuración."],
+ ["Beta","Cuánto se mueve un activo respecto del mercado. Beta 1 = igual; mayor a 1 = más volátil que el mercado."],
+ ["REIT","Empresa/fondo de real estate que cotiza en bolsa y reparte renta de alquileres. Ladrillos con la liquidez de una acción."],
+];
+
+/* ---------- RENDER CARTERA ---------- */
+const COLORS=["#1e3a8a","#0e7490","#b45309","#047857","#7c3aed","#be123c","#0891b2","#ca8a04","#4f46e5","#15803d","#9333ea"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function sum(arr){return arr.reduce((a,b)=>a+b,0)}
+const total=sum(CARTERA.map(x=>x.pct));
+const byFx={ARS:sum(CARTERA.filter(x=>x.moneda==="ARS").map(x=>x.pct)),USD:sum(CARTERA.filter(x=>x.moneda==="USD").map(x=>x.pct))};
+const byGrupo={};CARTERA.forEach(x=>byGrupo[x.grupo]=(byGrupo[x.grupo]||0)+x.pct);
+
+document.getElementById("s-fx").textContent=byFx.USD+"% / "+byFx.ARS+"%";
+document.getElementById("s-rf").textContent=(byGrupo["Renta fija"]||0)+"%";
+document.getElementById("s-n").textContent=CARTERA.length;
+
+const tb=document.querySelector("#tbl tbody");
+CARTERA.forEach(r=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML='<td>'+esc(r.clase)+'</td><td>'+esc(r.instrumento)+'</td>'
+    +'<td class="tik">'+esc(r.ticker)+'</td>'
+    +'<td><span class="pill m-'+r.moneda+'">'+r.moneda+'</span></td>'
+    +'<td class="pct">'+r.pct+'%</td><td style="color:#374151">'+esc(r.rol)+'</td>';
+  tb.appendChild(tr);
+});
+
+(function(){
+  const data=[["USD",byFx.USD,"#047857"],["ARS",byFx.ARS,"#1e3a8a"]];
+  const r=42,cx=60,cy=60,C=2*Math.PI*r;let off=0;
+  const svg=document.getElementById("donut");
+  let html='<circle cx="60" cy="60" r="42" fill="none" stroke="#eef1f4" stroke-width="16"/>';
+  data.forEach(([,v,c])=>{
+    const len=C*v/total;
+    html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="16" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 60 60)"/>';
+    off+=len;
+  });
+  html+='<text x="60" y="56" text-anchor="middle" font-size="9" fill="#6b7280">USD</text>';
+  html+='<text x="60" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">'+byFx.USD+'%</text>';
+  svg.innerHTML=html;
+  document.getElementById("fxLegend").innerHTML=data.map(([n,v,c])=>'<span><i class="sw" style="background:'+c+'"></i>'+n+' '+v+'%</span>').join("");
+})();
+
+(function(){
+  const maxp=Math.max(...CARTERA.map(x=>x.pct));
+  document.getElementById("classBars").innerHTML=CARTERA.map((r,i)=>
+    '<div class="bar"><div class="bl"><span>'+esc(r.clase)+'</span><b>'+r.pct+'%</b></div>'
+    +'<div class="track"><div class="fill" style="width:'+(r.pct/maxp*100)+'%;background:'+COLORS[i%COLORS.length]+'"></div></div></div>'
+  ).join("");
+})();
+
+(function(){
+  const order=[["Renta fija","#1e3a8a"],["Renta variable","#be123c"],["Otros","#ca8a04"],["Liquidez","#64748b"]];
+  document.getElementById("rfSplit").innerHTML=order.map(([g,c])=>{
+    const v=byGrupo[g]||0;return v?'<div style="width:'+v+'%;background:'+c+'" title="'+g+' '+v+'%"></div>':'';
+  }).join("");
+  document.getElementById("rfLegend").innerHTML=order.map(([g,c])=>{
+    const v=byGrupo[g]||0;return v?'<span><i class="sw" style="background:'+c+'"></i>'+g+' '+v+'%</span>':'';
+  }).join("");
+})();
+
+/* ---------- GLOSARIO UI ---------- */
+function renderGloss(filter){
+  const f=(filter||"").toLowerCase();
+  document.getElementById("glossBody").innerHTML=GLOSARIO
+    .filter(([t,d])=>!f||t.toLowerCase().includes(f)||d.toLowerCase().includes(f))
+    .map(([t,d])=>'<div class="gterm"><h4>'+esc(t)+'</h4><p>'+esc(d)+'</p></div>').join("")
+    ||'<p style="color:#6b7280;padding:12px 0">Sin resultados.</p>';
+}
+renderGloss("");
+document.getElementById("openGloss").onclick=()=>document.getElementById("glossOv").classList.add("open");
+document.getElementById("closeGloss").onclick=()=>document.getElementById("glossOv").classList.remove("open");
+document.getElementById("glossOv").onclick=e=>{if(e.target.id==="glossOv")e.target.classList.remove("open")};
+document.getElementById("gsearch").oninput=e=>renderGloss(e.target.value);
+
+/* ---------- CHATBOT (habla con el Worker de Cloudflare) ---------- */
+const CHIPS=["¿Cuánto tengo en dólares?","¿Por qué hay una ON en la cartera?","¿Qué es la duration?","¿Qué pasa si sube la inflación?","¿Es una cartera arriesgada?"];
+const chipsEl=document.getElementById("chips");
+CHIPS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>{if(!busy){document.getElementById("q").value=c;doSend();}};chipsEl.appendChild(b);});
+
+const logEl=document.getElementById("log"),qEl=document.getElementById("q"),sendEl=document.getElementById("send");
+const history=[];let busy=false;
+
+function addMsg(role,text){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;return d;}
+
+async function doSend(){
+  const q=qEl.value.trim();if(!q||busy)return;
+  busy=true;sendEl.disabled=true;qEl.value="";
+  addMsg("user",q);
+  const bubble=addMsg("bot","Pensando...");
+  try{
+    const resp=await fetch(WORKER_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question:q,history})
+    });
+    const data=await resp.json();
+    if(!resp.ok||data.error) throw new Error(data.error||("HTTP "+resp.status));
+    const text=data.text||"(sin respuesta)";
+    bubble.textContent=text;
+    history.push({role:"user",content:q});
+    history.push({role:"assistant",content:text});
+    if(history.length>16) history.splice(0,history.length-16);
+  }catch(e){
+    bubble.className="msg bot err";
+    bubble.textContent="No pude conectar con el asistente. Revisá tu conexión a internet, o usá el 📖 Glosario (arriba a la derecha) para las definiciones.";
+  }finally{
+    busy=false;sendEl.disabled=false;logEl.scrollTop=logEl.scrollHeight;qEl.focus();
+  }
+}
+sendEl.onclick=doSend;
+qEl.addEventListener("keydown",e=>{if(e.key==="Enter")doSend();});
+</script>
+</body>
+</html>
